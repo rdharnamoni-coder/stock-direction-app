@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# never commit datasets
+all_stocks_5yr.csv
+*.zip
+outputs/
+# unseen inputs are recreated by scripts/download_unseen.py (Yahoo data is not redistributed)
+examples/*.csv
