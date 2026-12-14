@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model card — DIRECTION·AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><span class="logo">◢◣</span> DIRECTION<span class="dot">·</span>AI</a>
+      <nav>
+        <a href="/">Predict</a>
+        <a href="/model">Model card</a>
+        <span class="status"><span class="pulse"></span>LSTMOnly · CPU · offline</span>
+      </nav>
+    </div>
+    <div class="banner">EDUCATIONAL PROTOTYPE — NOT FINANCIAL ADVICE</div>
+  </header>
+  <main class="wrap">
+    
+<section class="hero">
+  <p class="eyebrow mono">// MODEL CARD</p>
+  <h1>LSTMOnly</h1>
+  <p class="lead">Everything on this page is read from the exported files in <code>model/</code>, not typed into the app.</p>
+</section>
+
+<div class="grid2">
+  <section class="panel">
+    <div class="panel-h mono"><span>A</span> ARCHITECTURE</div>
+    <table>
+      <tr><td>Class</td><td class="mono">LSTMOnly</td></tr>
+      <tr><td>model</td><td class="mono">lstm</td></tr><tr><td>lookback</td><td class="mono">30</td></tr><tr><td>d_model</td><td class="mono">64</td></tr><tr><td>lstm_layers</td><td class="mono">1</td></tr><tr><td>n_heads</td><td class="mono">4</td></tr><tr><td>tf_layers</td><td class="mono">2</td></tr><tr><td>ff_mult</td><td class="mono">2</td></tr><tr><td>dropout</td><td class="mono">0.2</td></tr><tr><td>hidden</td><td class="mono">64</td></tr><tr><td>layers</td><td class="mono">2</td></tr>
+      <tr><td>Parameters</td><td class="mono">53,697</td></tr>
+      <tr><td>Input</td><td class="mono">30 days × 13 features</td></tr>
+      <tr><td>Output</td><td class="mono">P(UP) = sigmoid(logit), decision ≥ 0.5</td></tr>
+      <tr><td>Selected seed</td><td class="mono">123</td></tr>
+    </table>
+  </section>
+  <section class="panel">
+    <div class="panel-h mono"><span>B</span> DATA</div>
+    <table>
+      <tr><td>Source</td><td>Kaggle camnugent/sandp500 (CC0)</td></tr>
+      <tr><td>Stocks</td><td class="mono">100</td></tr>
+      <tr><td>Training labels</td><td class="mono">to 2016-06-30</td></tr>
+      <tr><td>Validation labels</td><td class="mono">to 2017-03-31</td></tr>
+      <tr><td>Test</td><td>locked until the final evaluation</td></tr>
+      <tr><td>Label</td><td>1 (UP) if close[t+1] &gt; close[t], else 0 (DOWN/flat)</td></tr>
+      <tr><td>Features</td><td class="mono small">ret_1, ret_oc, gap, range_hl, upper_wick, lower_wick, vol_chg, vol_z20, ret_5, ret_20, volat_20, rsi_14, ma_ratio_20</td></tr>
+    </table>
+  </section>
+</div>
+
+
+<section class="panel">
+  <div class="panel-h mono"><span>C</span> VALIDATION · 18,900 PREDICTIONS</div>
+  <table>
+    <tr><th>Metric</th><th class="num">Value</th></tr>
+    <tr class="me"><td>Model accuracy</td><td class="num mono">51.8%</td></tr>
+    <tr><td>Model ROC-AUC</td><td class="num mono">0.5262</td></tr>
+    <tr><td>Reversal rule accuracy</td><td class="num mono">52.6%</td></tr>
+    <tr><td>Always-UP accuracy</td><td class="num mono">51.5%</td></tr>
+  </table>
+  <h3 class="mono sub">CALIBRATION — HOW OFTEN IT WAS RIGHT AT EACH CONFIDENCE LEVEL</h3>
+  <table>
+    <tr><th>Distance of P(UP) from 50%</th><th class="num">Cases</th><th class="num">Accuracy</th></tr>
+    <tr><td class="mono">0–1 points</td>
+      <td class="num mono">3,749</td>
+      <td class="num mono">49.8%</td></tr><tr><td class="mono">1–2 points</td>
+      <td class="num mono">3,593</td>
+      <td class="num mono">51.4%</td></tr><tr><td class="mono">2–3 points</td>
+      <td class="num mono">3,073</td>
+      <td class="num mono">51.2%</td></tr><tr><td class="mono">3–5 points</td>
+      <td class="num mono">4,441</td>
+      <td class="num mono">52.2%</td></tr><tr><td class="mono">5–8 points</td>
+      <td class="num mono">2,919</td>
+      <td class="num mono">53.5%</td></tr><tr><td class="mono">8–50 points</td>
+      <td class="num mono">1,125</td>
+      <td class="num mono">55.9%</td></tr>
+  </table>
+</section>
+
+
+<section class="panel scope">
+  <div class="scope-k mono">LIMITATIONS</div>
+  <ul>
+    <li>Daily direction is close to random; on validation the model did not beat a one-line reversal rule.</li>
+    <li>Survivorship bias: trained only on companies still in the S&amp;P 500 in 2018.</li>
+    <li>Trained on 2013–2016 US large caps; other markets, ETFs and recent years are a domain shift.</li>
+    <li>Uses prices and volume only: no news, earnings, costs or slippage.</li>
+    <li>Educational prototype. Not financial advice.</li>
+  </ul>
+</section>
+
+  </main>
+  <footer class="wrap foot mono">
+    LSTMOnly · 53,697 params · 30-day window × 13 features ·
+    data: Kaggle camnugent/sandp500 (CC0) · train ≤ 2016-06-30 · validation ≤ 2017-03-31 · runs locally, no internet
+  </footer>
+  <div id="loading" class="loading" hidden>
+    <div class="scan"></div>
+    <div class="mono">RUNNING INFERENCE<span class="blink">_</span></div>
+    <div class="steps mono">parse csv → clean → 13 features → scale → LSTMOnly → P(UP)</div>
+  </div>
+  <script>
+    // Show a loading overlay while the server computes (no external libraries).
+    document.querySelectorAll("form[data-predict]").forEach(f =>
+      f.addEventListener("submit", () => { document.getElementById("loading").hidden = false; }));
+    window.addEventListener("pageshow", () => { document.getElementById("loading").hidden = true; });
+  </script>
+</body>
+</html>

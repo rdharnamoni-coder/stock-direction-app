@@ -1,0 +1,10 @@
+# Pinned versions. Python 3.10-3.12 recommended.
+# CPU-only PyTorch is enough (and much smaller):  pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+flask==3.1.2
+torch==2.8.0
+numpy==2.2.6
+pandas==2.3.3
+# tests and evidence figures
+pytest==8.4.2
+matplotlib==3.10.3
+scikit-learn==1.6.1

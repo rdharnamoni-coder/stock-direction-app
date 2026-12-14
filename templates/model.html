@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Model card — DIRECTION·AI{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow mono">// MODEL CARD</p>
+  <h1>{{ cfg.model_class }}</h1>
+  <p class="lead">Everything on this page is read from the exported files in <code>model/</code>, not typed into the app.</p>
+</section>
+
+<div class="grid2">
+  <section class="panel">
+    <div class="panel-h mono"><span>A</span> ARCHITECTURE</div>
+    <table>
+      <tr><td>Class</td><td class="mono">{{ cfg.model_class }}</td></tr>
+      {% for k, v in cfg.model_hparams.items() %}<tr><td>{{ k }}</td><td class="mono">{{ v }}</td></tr>{% endfor %}
+      <tr><td>Parameters</td><td class="mono">{{ '{:,}'.format(n_params) }}</td></tr>
+      <tr><td>Input</td><td class="mono">{{ cfg.lookback }} days × {{ cfg.n_features }} features</td></tr>
+      <tr><td>Output</td><td class="mono">P(UP) = sigmoid(logit), decision ≥ {{ cfg.threshold }}</td></tr>
+      <tr><td>Selected seed</td><td class="mono">{{ cfg.selected_seed }}</td></tr>
+    </table>
+  </section>
+  <section class="panel">
+    <div class="panel-h mono"><span>B</span> DATA</div>
+    <table>
+      <tr><td>Source</td><td>{{ cfg.data_source }}</td></tr>
+      <tr><td>Stocks</td><td class="mono">{{ cfg.tickers_trained_on|length }}</td></tr>
+      <tr><td>Training labels</td><td class="mono">to {{ cfg.train_end }}</td></tr>
+      <tr><td>Validation labels</td><td class="mono">to {{ cfg.val_end }}</td></tr>
+      <tr><td>Test</td><td>locked until the final evaluation</td></tr>
+      <tr><td>Label</td><td>{{ cfg.label_definition }}</td></tr>
+      <tr><td>Features</td><td class="mono small">{{ cfg.features|join(', ') }}</td></tr>
+    </table>
+  </section>
+</div>
+
+{% if validation %}
+<section class="panel">
+  <div class="panel-h mono"><span>C</span> VALIDATION · {{ '{:,}'.format(validation.n_val) }} PREDICTIONS</div>
+  <table>
+    <tr><th>Metric</th><th class="num">Value</th></tr>
+    <tr class="me"><td>Model accuracy</td><td class="num mono">{{ '%.1f' % (validation.val_accuracy * 100) }}%</td></tr>
+    <tr><td>Model ROC-AUC</td><td class="num mono">{{ '%.4f' % validation.val_auc }}</td></tr>
+    <tr><td>Reversal rule accuracy</td><td class="num mono">{{ '%.1f' % (validation.reversal_accuracy * 100) }}%</td></tr>
+    <tr><td>Always-UP accuracy</td><td class="num mono">{{ '%.1f' % (validation.always_up_accuracy * 100) }}%</td></tr>
+  </table>
+  <h3 class="mono sub">CALIBRATION — HOW OFTEN IT WAS RIGHT AT EACH CONFIDENCE LEVEL</h3>
+  <table>
+    <tr><th>Distance of P(UP) from 50%</th><th class="num">Cases</th><th class="num">Accuracy</th></tr>
+    {% for b in validation.bins %}<tr><td class="mono">{{ '%.0f' % (b.margin_low * 100) }}–{{ '%.0f' % (b.margin_high * 100) }} points</td>
+      <td class="num mono">{{ '{:,}'.format(b.n) }}</td>
+      <td class="num mono">{{ ('%.1f%%' % (b.accuracy * 100)) if b.accuracy is not none else '–' }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section class="panel scope">
+  <div class="scope-k mono">LIMITATIONS</div>
+  <ul>
+    <li>Daily direction is close to random; on validation the model did not beat a one-line reversal rule.</li>
+    <li>Survivorship bias: trained only on companies still in the S&amp;P 500 in 2018.</li>
+    <li>Trained on 2013–2016 US large caps; other markets, ETFs and recent years are a domain shift.</li>
+    <li>Uses prices and volume only: no news, earnings, costs or slippage.</li>
+    <li>Educational prototype. Not financial advice.</li>
+  </ul>
+</section>
+{% endblock %}

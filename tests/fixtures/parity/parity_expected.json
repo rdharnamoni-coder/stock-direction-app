@@ -1,0 +1,20 @@
+[
+  {
+    "file": "parity_1_MU_2017-01-19.csv",
+    "ticker": "MU",
+    "last_input_date": "2017-01-19",
+    "prob_up_notebook": 0.204527
+  },
+  {
+    "file": "parity_2_CMCSA_2017-02-22.csv",
+    "ticker": "CMCSA",
+    "last_input_date": "2017-02-22",
+    "prob_up_notebook": 0.502172
+  },
+  {
+    "file": "parity_3_BAC_2016-07-05.csv",
+    "ticker": "BAC",
+    "last_input_date": "2016-07-05",
+    "prob_up_notebook": 0.849065
+  }
+]

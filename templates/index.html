@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow mono">// LSTM · NEXT-DAY DIRECTION</p>
+  <h1>Will the next close be <span class="up-t">higher</span> or <span class="down-t">lower</span>?</h1>
+  <p class="lead">Upload one stock's recent daily prices. A neural network trained on
+    {{ cfg.tickers_trained_on|length if cfg.tickers_trained_on else 'many' }} large US stocks estimates the probability
+    that the <strong>next trading day's close</strong> will be higher than the last close in your file.</p>
+</section>
+
+<section class="panel scope">
+  <div class="scope-k mono">SCOPE</div>
+  <div>A teaching prototype that shows what a neural network can, and cannot, learn from past prices.
+  {% if validation %}
+    On {{ '{:,}'.format(validation.n_val) }} held-out validation days it was right
+    <strong class="mono">{{ '%.1f' % (validation.val_accuracy * 100) }}%</strong> of the time, against
+    <strong class="mono">{{ '%.1f' % (validation.reversal_accuracy * 100) }}%</strong> for a one-line rule
+    ("UP after a down day") and 50% for a coin flip.
+  {% endif %}
+  Do not use it for investment decisions.</div>
+</section>
+
+{% if error %}
+<div class="alert" role="alert"><span class="mono">ERROR ·</span> <strong>That file could not be used.</strong> {{ error }}</div>
+{% endif %}
+
+<form class="panel upload" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" data-predict>
+  <div class="panel-h mono"><span>01</span> INPUT</div>
+  <label class="drop" id="drop">
+    <input type="file" name="file" id="file" accept=".csv,.txt">
+    <div class="drop-icon">⇪</div>
+    <div class="drop-main" id="drop-main">Drop a price CSV here, or click to choose</div>
+    <div class="drop-sub">Date · Open · High · Low · Close · Volume — Yahoo Finance, Nasdaq.com, Stooq and Kaggle formats.
+      At least {{ min_rows }} trading days (≈3 months), up to {{ max_mb }} MB.</div>
+  </label>
+  {% if examples %}
+  <div class="or mono">— OR PICK AN EXAMPLE —</div>
+  <select name="example" aria-label="Example file">
+    <option value="">none — use my upload</option>
+    {% for e in examples %}<option value="{{ e.id }}">{{ e.label }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <button type="submit">RUN PREDICTION <span>→</span></button>
+</form>
+
+<section class="pipeline mono" aria-label="Processing pipeline">
+  <div class="node">CSV</div><div class="edge"></div>
+  <div class="node">CLEAN</div><div class="edge"></div>
+  <div class="node">13 FEATURES</div><div class="edge"></div>
+  <div class="node">TRAIN SCALER</div><div class="edge"></div>
+  <div class="node hot">{{ cfg.model_class }}</div><div class="edge"></div>
+  <div class="node">P(UP)</div>
+</section>
+
+<script>
+  const inp = document.getElementById("file"), drop = document.getElementById("drop"), main = document.getElementById("drop-main");
+  inp.addEventListener("change", () => { if (inp.files.length) { main.textContent = "▸ " + inp.files[0].name; drop.classList.add("ready"); } });
+  ["dragenter", "dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(e => drop.addEventListener(e, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", ev => { ev.preventDefault(); inp.files = ev.dataTransfer.files; inp.dispatchEvent(new Event("change")); });
+</script>
+{% endblock %}

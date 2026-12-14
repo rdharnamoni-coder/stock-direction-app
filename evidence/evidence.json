@@ -1,0 +1,234 @@
+{
+  "generated": "2026-12-14T21:55:13",
+  "machine": {
+    "python": "3.10.12",
+    "torch": "2.8.0+cpu",
+    "os": "Linux 6.8.0-149-generic",
+    "cpu": "aarch64",
+    "torch_threads": 4
+  },
+  "model": {
+    "class": "LSTMOnly",
+    "params": 53697,
+    "lookback": 30
+  },
+  "parity": [
+    {
+      "file": "parity_1_MU_2017-01-19.csv",
+      "ticker": "MU",
+      "last_input_date": "2017-01-19",
+      "prob_up_notebook": 0.204527,
+      "prob_up_app": 0.204527,
+      "abs_diff": 2.328653335437192e-07,
+      "pass_3dp": true
+    },
+    {
+      "file": "parity_2_CMCSA_2017-02-22.csv",
+      "ticker": "CMCSA",
+      "last_input_date": "2017-02-22",
+      "prob_up_notebook": 0.502172,
+      "prob_up_app": 0.502172,
+      "abs_diff": 3.508834839349717e-07,
+      "pass_3dp": true
+    },
+    {
+      "file": "parity_3_BAC_2016-07-05.csv",
+      "ticker": "BAC",
+      "last_input_date": "2016-07-05",
+      "prob_up_notebook": 0.849065,
+      "prob_up_app": 0.849065,
+      "abs_diff": 2.9224395747817766e-07,
+      "pass_3dp": true
+    }
+  ],
+  "unseen": [
+    {
+      "file": "AAPL_2025.csv",
+      "rows": 250,
+      "from": "2025-01-02",
+      "to": "2025-12-31",
+      "prediction": "DOWN",
+      "p_up": 0.4004,
+      "confidence": "unusually high",
+      "for_day_after": "2025-12-31",
+      "extreme_share": 0.003,
+      "calibration_accuracy": 0.5591111111111111,
+      "bt_n": 200,
+      "bt_model_acc": 0.52,
+      "bt_ci": [
+        0.4510366005581654,
+        0.5882095592051018
+      ],
+      "bt_reversal_acc": 0.465,
+      "bt_always_up_acc": 0.545,
+      "bt_auc": 0.5551970964815002,
+      "timing_ms": {
+        "read_validate": 2.412750000075903,
+        "clean": 0.9980000000950895,
+        "features": 2.377729000045292,
+        "scale_window": 0.24564600005305692,
+        "forward": 0.41918749991509685,
+        "total": 6.63939550008763,
+        "total_p95": 6.740333999914583
+      }
+    },
+    {
+      "file": "HSBA_L_2025.csv",
+      "rows": 253,
+      "from": "2025-01-02",
+      "to": "2025-12-31",
+      "prediction": "DOWN",
+      "p_up": 0.3855,
+      "confidence": "unusually high",
+      "for_day_after": "2025-12-31",
+      "extreme_share": 0.005,
+      "calibration_accuracy": 0.5591111111111111,
+      "bt_n": 203,
+      "bt_model_acc": 0.4876847290640394,
+      "bt_ci": [
+        0.41979296004611333,
+        0.5560339529153026
+      ],
+      "bt_reversal_acc": 0.43842364532019706,
+      "bt_always_up_acc": 0.6206896551724138,
+      "bt_auc": 0.5221603793032364,
+      "timing_ms": {
+        "read_validate": 2.275104499972258,
+        "clean": 0.9421250000514192,
+        "features": 2.211999999985892,
+        "scale_window": 0.23722949993043585,
+        "forward": 0.4172295000444137,
+        "total": 6.237708499952532,
+        "total_p95": 6.620999999995547
+      }
+    },
+    {
+      "file": "SPY_2025.csv",
+      "rows": 250,
+      "from": "2025-01-02",
+      "to": "2025-12-31",
+      "prediction": "UP",
+      "p_up": 0.5004,
+      "confidence": "very low",
+      "for_day_after": "2025-12-31",
+      "extreme_share": 0.0,
+      "calibration_accuracy": 0.4982662043211523,
+      "bt_n": 200,
+      "bt_model_acc": 0.515,
+      "bt_ci": [
+        0.44610724474630287,
+        0.5833273750761476
+      ],
+      "bt_reversal_acc": 0.475,
+      "bt_always_up_acc": 0.575,
+      "bt_auc": 0.5321739130434783,
+      "timing_ms": {
+        "read_validate": 2.3203540000622525,
+        "clean": 0.9670415000755384,
+        "features": 2.266916500047955,
+        "scale_window": 0.238604500054862,
+        "forward": 0.4120620000094277,
+        "total": 6.38387500009685,
+        "total_p95": 6.623249999847758
+      }
+    },
+    {
+      "file": "TSLA_2025.csv",
+      "rows": 250,
+      "from": "2025-01-02",
+      "to": "2025-12-31",
+      "prediction": "UP",
+      "p_up": 0.5363,
+      "confidence": "moderate",
+      "for_day_after": "2025-12-31",
+      "extreme_share": 0.021,
+      "calibration_accuracy": 0.5215041657284395,
+      "bt_n": 200,
+      "bt_model_acc": 0.53,
+      "bt_ci": [
+        0.46091557335361155,
+        0.5979536662912893
+      ],
+      "bt_reversal_acc": 0.51,
+      "bt_always_up_acc": 0.54,
+      "bt_auc": 0.5046296296296297,
+      "timing_ms": {
+        "read_validate": 2.415312499920219,
+        "clean": 0.9991869999339542,
+        "features": 2.3489169999493242,
+        "scale_window": 0.24324999992586527,
+        "forward": 0.43664600002557563,
+        "total": 6.649770999956672,
+        "total_p95": 6.75849999993261
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "file": "empty.csv",
+      "status": 400,
+      "message": "The file is empty."
+    },
+    {
+      "file": "header_only.csv",
+      "status": 400,
+      "message": "The file has a header but no data rows."
+    },
+    {
+      "file": "missing_columns.csv",
+      "status": 400,
+      "message": "Missing column(s): open, high, low, volume. The file needs Date, Open, High, Low, Close and Volume columns. Columns found: date, close."
+    },
+    {
+      "file": "non_numeric_close.csv",
+      "status": 400,
+      "message": "The Close column contains no numbers."
+    },
+    {
+      "file": "notes.csv",
+      "status": 400,
+      "message": "Missing column(s): date, open, high, low, close, volume. The file needs Date, Open, High, Low, Close and Volume columns. Columns found: Dear diary,  today the market went up.."
+    },
+    {
+      "file": "photo.png",
+      "status": 400,
+      "message": "'photo.png' is not a CSV file. Upload a .csv file of daily prices (for example, downloaded from Yahoo Finance or Nasdaq.com)."
+    },
+    {
+      "file": "spreadsheet.xlsx",
+      "status": 400,
+      "message": "'spreadsheet.xlsx' is not a CSV file. Upload a .csv file of daily prices (for example, downloaded from Yahoo Finance or Nasdaq.com)."
+    },
+    {
+      "file": "too_short.csv",
+      "status": 400,
+      "message": "The file has 10 trading days, but the model needs at least 50 (the rolling features need a warm-up period before the model's input window). Download about 3 months or more of daily prices."
+    },
+    {
+      "file": "two_stocks.csv",
+      "status": 400,
+      "message": "The file contains 2 different stocks (AAA, BBB). Upload one stock per file."
+    },
+    {
+      "file": "weekly_prices.csv",
+      "status": 400,
+      "message": "The rows are about 7 days apart. The model needs DAILY prices, not weekly or monthly data."
+    },
+    {
+      "file": "big.csv (3 MB)",
+      "status": 413,
+      "message": "The file is larger than 2 MB. Upload a CSV of one stock's daily prices."
+    }
+  ],
+  "timing_ms": {
+    "file": "AAPL_2025.csv",
+    "runs": 100,
+    "read_validate": 2.3615624999138163,
+    "clean": 0.9834789998421911,
+    "features": 2.317020499958744,
+    "scale_window": 0.24608349997379264,
+    "forward": 0.4185835000498628,
+    "total": 6.528229499963345,
+    "total_p95": 6.665249999969092
+  }
+}

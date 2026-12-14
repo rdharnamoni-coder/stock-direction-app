@@ -1,0 +1,20 @@
+digraph G {
+  graph [bgcolor="#0b1222", rankdir=LR, pad=0.4, nodesep=0.45, ranksep=0.55, fontname="Helvetica"];
+  node  [shape=box, style="rounded,filled", fillcolor="#121b33", color="#3b4a78", fontcolor="#e6ecff", fontname="Helvetica", fontsize=11, margin="0.18,0.10"];
+  edge  [color="#7c5cff", fontcolor="#8b96b8", fontname="Helvetica", fontsize=9, penwidth=1.4];
+  subgraph cluster_colab { label="GOOGLE COLAB (training)"; fontcolor="#38bdf8"; color="#24304d"; style="rounded,dashed"; fontsize=10;
+    nb  [label="training.ipynb\ndata → split → train → select"];
+    exp [label="m3_export_for_app.ipynb\nvalidation check · calibration · parity"]; }
+  subgraph cluster_art { label="model/  (exported artefacts)"; fontcolor="#fbbf24"; color="#24304d"; style="rounded,dashed"; fontsize=10;
+    art [label="best_model.pth · config.json\nclasses.json · validation_summary.json", fillcolor="#1d1a10", color="#fbbf24"]; }
+  subgraph cluster_app { label="LAPTOP · CPU · OFFLINE"; fontcolor="#22e3c4"; color="#24304d"; style="rounded,dashed"; fontsize=10;
+    br  [label="Browser\nupload CSV · see result"];
+    fl  [label="app.py\nFlask routes only"];
+    io  [label="src/data_io.py\nread + validate CSV"];
+    inf [label="src/inference.py\nPredictor (loaded once)"];
+    pp  [label="src/preprocessing.py\nsame features + scaler"];
+    md  [label="src/model.py\nLSTM from config.json", color="#22e3c4"]; }
+  nb -> art [label="weights, config, classes"]; exp -> art [label="summary, parity"];
+  br -> fl [label="POST /predict"]; fl -> io; fl -> inf [label="predict()"]; inf -> pp; inf -> md; art -> inf [label="read at start-up", style=dashed, color="#fbbf24"];
+  fl -> br [label="HTML / JSON", style=dashed];
+}

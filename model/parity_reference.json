@@ -1,0 +1,17 @@
+[
+  {
+    "ticker": "AAL",
+    "last_input_date": "2016-06-30",
+    "prob_up": 0.407387
+  },
+  {
+    "ticker": "AAL",
+    "last_input_date": "2016-07-01",
+    "prob_up": 0.434333
+  },
+  {
+    "ticker": "AAL",
+    "last_input_date": "2016-07-05",
+    "prob_up": 0.657662
+  }
+]
