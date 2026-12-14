@@ -1,6 +1,6 @@
 # DIRECTION·AI — next-day stock direction, on your CPU
 
-![tests](https://github.com/<your-username>/stock-direction-app/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/rdharnamoni-coder/stock-direction-app/actions/workflows/tests.yml/badge.svg)
 
 A Flask web application that takes one stock's recent daily prices (a CSV file) and returns the probability that the
 **next trading day's close will be higher** than the last close, using an LSTM trained in PyTorch on Google Colab.
@@ -18,7 +18,7 @@ runs the 48 tests, writes `evidence/` and starts the app.
 Or step by step. Python 3.10–3.12, no GPU needed. Commands copied from a terminal session (macOS / Linux):
 
 ```bash
-git clone https://github.com/<your-username>/stock-direction-app.git
+git clone https://github.com/rdharnamoni-coder/stock-direction-app.git
 cd stock-direction-app
 python3 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
@@ -118,4 +118,4 @@ Full tables and figures: [`evidence/evidence.md`](evidence/evidence.md) (regener
 - Built with PyTorch, Flask, pandas and NumPy. The `roc_auc` and Wilson-interval helpers follow their standard
   textbook definitions; no code was copied from tutorials.
 - Generative AI (Claude, Anthropic) was used as an assistant for code structure, tests and interface design. All of it
-  was read, run, tested and adapted by the author, and is declared in the report's AI-use appendix.
+  was read, run, tested and adapted by the author, and is declared in the report's AI-use statement.
