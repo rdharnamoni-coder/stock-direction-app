@@ -1,0 +1,18 @@
+name: tests
+# Runs the whole test suite (including the parity check) on a clean machine on every push:
+# evidence that the app is reproducible from a clean clone.
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU-only PyTorch, then the pinned requirements
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest -v
