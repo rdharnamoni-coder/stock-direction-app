@@ -32,7 +32,7 @@
     <div class="panel-h mono"><span>02</span> WHAT THE MODEL SEES</div>
     {{ heatmap|safe }}
     <p class="hint">The exact scaled input: {{ cfg.n_features }} features × {{ cfg.lookback }} days ({{ r.window_start }} – {{ r.last_date }}).
-      <span class="up-t">Teal</span> = above the training average, <span class="down-t">pink</span> = below; hover a cell for its value.</p>
+      <span class="hm-red">Red</span> = above the training average, <span class="hm-blue">blue</span> = below (the colour scale of the Milestone 2 notebook); hover a cell for its value.</p>
   </section>
   <section class="panel">
     <div class="panel-h mono"><span>03</span> INFERENCE TRACE</div>

@@ -1,6 +1,7 @@
 """Collect ALL Milestone 3 testing evidence in one run, with figures for the report.
 
-    python scripts/generate_evidence.py
+    python scripts/generate_evidence.py                  # measure everything, then draw the figures
+    python scripts/generate_evidence.py --figures-only   # redraw the figures from evidence/evidence.json
 
 Writes evidence/evidence.md, evidence/evidence.json and evidence/fig_*.png:
   1. Parity      tests/fixtures/parity/*.csv through the app vs the notebook's probabilities
@@ -115,106 +116,108 @@ def main():
 
 # ---------------------------------------------------------------- figures (report)
 def make_figures(ev, windows, features):
+    """Report figures in the same style as the Milestone 2 notebook (training.ipynb):
+    matplotlib defaults, light grid, the notebook's colours, panel titles (a), (b), (c)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib import cm
-    from matplotlib.colors import LinearSegmentedColormap
 
-    BG, INK, MUTED, UP, DOWN, VIOLET, SKY = "#0b1222", "#e6ecff", "#8b96b8", "#22e3c4", "#ff4d8d", "#7c5cff", "#38bdf8"
-    plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG, "text.color": INK,
-                         "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": "#24304d",
-                         "font.size": 10, "axes.titleweight": "bold", "axes.titlesize": 12})
+    plt.rcdefaults()
+    plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3})   # as in training.ipynb
+    BLUE, ORANGE, GREEN, RED, PURPLE, GREY = "#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B2", "#999999"
 
-    def style3d(ax):
-        for a in (ax.xaxis, ax.yaxis, ax.zaxis):
-            a.set_pane_color((0.06, 0.09, 0.16, 1.0))
-            a._axinfo["grid"]["color"] = (0.47, 0.63, 1.0, 0.12)
-
-    # Fig A - the exact input the model sees, as a 3D surface (first unseen file)
-    if windows:
-        name, (win, dates) = next(iter(windows.items()))
-        cmap = LinearSegmentedColormap.from_list("pd", [DOWN, "#3a3f5c", UP])
-        fig = plt.figure(figsize=(10, 6.2))
-        ax = fig.add_subplot(projection="3d")
-        X, Y = np.meshgrid(np.arange(win.shape[0]), np.arange(win.shape[1]))
-        surf = ax.plot_surface(X, Y, win.T, cmap=cmap, vmin=-3, vmax=3, edgecolor=(1, 1, 1, 0.08), linewidth=0.3, antialiased=True)
-        ax.set_yticks(range(len(features)))
-        ax.set_yticklabels(features, fontsize=7)
-        ax.set_xticks([0, win.shape[0] // 2, win.shape[0] - 1])
-        ax.set_xticklabels([dates[0], dates[win.shape[0] // 2], dates[-1] + " (t)"], fontsize=8)
-        ax.set_zlabel("standardised value (z)")
-        ax.view_init(elev=32, azim=-58)
-        style3d(ax)
-        fig.colorbar(surf, shrink=0.55, pad=0.08, label="z vs training mean")
-        ax.set_title(f"Input window for {name}: {win.shape[0]} days x {win.shape[1]} features", color=INK)
-        fig.savefig(OUT / "fig_input_window_3d.png", dpi=170, bbox_inches="tight")
+    # Fig. 5 - parity: notebook vs app probability for the three cases
+    if ev["parity"]:
+        cases = ev["parity"]
+        fig, ax = plt.subplots(figsize=(4.8, 3.2))
+        x, w = np.arange(len(cases)), 0.38
+        nb = [c["prob_up_notebook"] for c in cases]
+        app = [c["prob_up_app"] for c in cases]
+        ax.bar(x - w / 2, nb, w, color=BLUE, label="notebook (Colab)")
+        ax.bar(x + w / 2, app, w, color=ORANGE, label="application (CPU)")
+        for i, c in enumerate(cases):
+            ax.text(i, max(nb[i], app[i]) + 0.01, f"{c['prob_up_app']:.3f}\n|diff| {c['abs_diff']:.1e}",
+                    ha="center", va="bottom", fontsize=9)
+        ax.axhline(0.5, color="k", ls=":", lw=1)
+        ax.set_xticks(x)
+        ax.set_xticklabels([f"{c['ticker']}\n{c['last_input_date']}" for c in cases])
+        ax.set_ylabel("P(UP)")
+        ax.set_ylim(0, 1.1)
+        ax.legend(fontsize=8, loc="upper left")
+        ax.set_title("Parity: P(UP) in the notebook and the app")
+        plt.tight_layout()
+        fig.savefig(OUT / "fig_parity.png", dpi=200)
         plt.close(fig)
 
     ok = [u for u in ev["unseen"] if "error" not in u and u.get("bt_n")]
-    # Fig B - unseen files x methods, accuracy as 3D bars
-    if ok:
-        methods = [("This model", "bt_model_acc", UP), ("Reversal rule", "bt_reversal_acc", VIOLET), ("Always UP", "bt_always_up_acc", SKY)]
-        fig = plt.figure(figsize=(10, 6.2))
-        ax = fig.add_subplot(projection="3d")
-        for j, (label, key, col) in enumerate(methods):
-            xs = np.arange(len(ok))
-            zs = np.array([u[key] * 100 for u in ok])
-            ax.bar3d(xs - 0.3, np.full(len(ok), j) - 0.3, np.full(len(ok), 40), 0.6, 0.6, zs - 40, color=col, alpha=0.85, shade=True)
-        xx, yy = np.meshgrid([-0.6, len(ok) - 0.4], [-0.6, len(methods) - 0.4])
-        ax.plot_surface(xx, yy, np.full_like(xx, 50.0), color="#ffffff", alpha=0.10)
-        ax.set_xticks(range(len(ok)))
-        ax.set_xticklabels([Path(u["file"]).stem for u in ok], fontsize=8, rotation=10)
-        ax.set_yticks(range(len(methods)))
-        ax.set_yticklabels([m[0] for m in methods], fontsize=8)
-        ax.set_zlim(40, 65)
-        ax.set_zlabel("accuracy on the file's own history (%)")
-        ax.view_init(elev=24, azim=-60)
-        style3d(ax)
-        ax.set_title("Unseen files: model vs baselines (translucent plane = 50% coin flip)", color=INK)
-        fig.savefig(OUT / "fig_unseen_accuracy_3d.png", dpi=170, bbox_inches="tight")
-        plt.close(fig)
+    if not (ok and windows):
+        return
+    names = [Path(u["file"]).stem.replace("_2025", "").replace("_L", ".L") for u in ok]
+    x = np.arange(len(ok))
+    fig, ax = plt.subplots(1, 3, figsize=(10, 3.4), gridspec_kw={"width_ratios": [1.1, 1.3, 1.15]})
 
-        # Fig C - CPU milliseconds per pipeline stage x file, 3D bars
-        stages = [("model forward", "forward"), ("scale + window", "scale_window"), ("clean", "clean"),
-                  ("features", "features"), ("read + validate", "read_validate")]     # small stages in front
-        colours = cm.cool(np.linspace(0.1, 0.9, len(stages)))
-        fig = plt.figure(figsize=(10, 6.2))
-        ax = fig.add_subplot(projection="3d")
-        for j, (label, key) in enumerate(stages):
-            zs = np.array([u["timing_ms"][key] for u in ok])
-            ax.bar3d(np.arange(len(ok)) - 0.3, np.full(len(ok), j) - 0.3, np.zeros(len(ok)), 0.6, 0.6, zs,
-                     color=colours[j], alpha=0.9, shade=True)
-        ax.set_xticks(range(len(ok)))
-        ax.set_xticklabels([Path(u["file"]).stem for u in ok], fontsize=8, rotation=10)
-        ax.set_yticks(range(len(stages)))
-        ax.set_yticklabels([s[0] for s in stages], fontsize=8)
-        ax.set_zlabel("median ms (30 runs)")
-        ax.view_init(elev=26, azim=-52)
-        style3d(ax)
-        ax.set_title("Where one prediction's CPU time goes", color=INK)
-        fig.savefig(OUT / "fig_latency_3d.png", dpi=170, bbox_inches="tight")
-        plt.close(fig)
+    # (a) unseen files: model (95% Wilson interval) vs the two baselines
+    w = 0.27
+    m = np.array([u["bt_model_acc"] for u in ok])
+    ci = np.array([u["bt_ci"] for u in ok])
+    ax[0].bar(x - w, m, w, color=BLUE, label="this model", yerr=[m - ci[:, 0], ci[:, 1] - m], capsize=3,
+              error_kw={"lw": 1})
+    ax[0].bar(x, [u["bt_reversal_acc"] for u in ok], w, color=ORANGE, label="reversal rule")
+    ax[0].bar(x + w, [u["bt_always_up_acc"] for u in ok], w, color=GREY, label="always UP")
+    ax[0].axhline(0.5, c="k", ls=":")
+    ax[0].set_ylim(0.35, 0.80)
+    ax[0].set_xticks(x)
+    ax[0].set_xticklabels(names)
+    ax[0].set_ylabel(f"accuracy, last {ok[0]['bt_n']} days")
+    ax[0].legend(fontsize=7, loc="upper left")
+    ax[0].set_title("(a) Unseen files: model vs baselines")
 
-    # Fig D - parity: notebook vs app probability per case
-    if ev["parity"]:
-        fig, ax = plt.subplots(figsize=(8, 4))
-        x = np.arange(len(ev["parity"]))
-        nb = [c["prob_up_notebook"] for c in ev["parity"]]
-        app = [c["prob_up_app"] for c in ev["parity"]]
-        ax.bar(x - 0.18, nb, 0.36, color=VIOLET, label="notebook (Colab, training pipeline)")
-        ax.bar(x + 0.18, app, 0.36, color=UP, label="application (laptop CPU)")
-        for i, c in enumerate(ev["parity"]):
-            ax.text(i, max(nb[i], app[i]) + 0.01, f"|diff| = {c['abs_diff']:.1e}", ha="center", color=INK, fontsize=9)
-        ax.axhline(0.5, color=MUTED, ls="--", lw=1)
-        ax.set_xticks(x)
-        ax.set_xticklabels([f"{c['ticker']}\n{c['last_input_date']}" for c in ev["parity"]])
-        ax.set_ylabel("P(UP)")
-        ax.set_ylim(0, max(nb + app) + 0.08)
-        ax.legend(frameon=False, loc="upper left")
-        ax.set_title("Parity: the same three inputs, the same probabilities", color=INK)
-        fig.savefig(OUT / "fig_parity.png", dpi=170, bbox_inches="tight")
-        plt.close(fig)
+    # (b) the exact scaled input the model saw - drawn like "One input sample" in training.ipynb
+    name = "AAPL_2025" if "AAPL_2025" in windows else next(iter(windows))
+    win, dates = windows[name]
+    p_up = next((u["p_up"] for u in ok if Path(u["file"]).stem == name), float("nan"))
+    im = ax[1].imshow(np.asarray(win).T, aspect="auto", cmap="coolwarm", vmin=-3, vmax=3)
+    ax[1].set_yticks(range(len(features)))
+    ax[1].set_yticklabels(features, fontsize=8)
+    ax[1].set_xlabel(f"day in window ({len(dates) - 1} = day t, {dates[-1]})")
+    ax[1].set_title(f"(b) {name} input, P(UP) = {p_up:.3f}")
+    ax[1].grid(False)
+    plt.colorbar(im, ax=ax[1], fraction=0.04)
+
+    # (c) where one prediction's CPU time goes, per file (stacked medians, 30 runs)
+    stages = [("read + validate", "read_validate", BLUE), ("clean", "clean", ORANGE), ("features", "features", GREEN),
+              ("scale + window", "scale_window", RED), ("forward pass", "forward", PURPLE)]
+    bottom = np.zeros(len(ok))
+    for label, key, col in stages:
+        v = np.array([u["timing_ms"][key] for u in ok])
+        ax[2].bar(x, v, 0.6, bottom=bottom, color=col, label=label)
+        bottom += v
+    for i, b in enumerate(bottom):
+        ax[2].text(i, b, f"{b:.1f}", ha="center", va="bottom", fontsize=8)
+    ax[2].set_xticks(x)
+    ax[2].set_xticklabels(names)
+    ax[2].set_ylabel("median ms per stage (30 runs)")
+    ax[2].set_ylim(0, bottom.max() * 1.45)
+    ax[2].legend(fontsize=7, ncol=2, loc="upper left", handlelength=1.0, columnspacing=0.7, borderaxespad=0.3)
+    ax[2].set_title("(c) CPU time per pipeline stage")
+
+    plt.tight_layout()
+    fig.savefig(OUT / "fig_unseen_evidence.png", dpi=200)
+    plt.close(fig)
+
+
+def figures_only():
+    """Redraw the figures from evidence/evidence.json without measuring anything again.
+    Only the input windows are recomputed (the model is deterministic, so they are identical)."""
+    ev = json.loads((OUT / "evidence.json").read_text())
+    pred = Predictor(ROOT / "model")
+    windows = {}
+    for p in sorted((ROOT / "examples").glob("*.csv")):
+        prices, _ = read_price_csv(p.read_bytes(), pred.min_rows)
+        r = pred.predict(prices, with_backtest=False)
+        windows[p.stem] = (r["window"], r["closes"]["date"].tail(pred.lookback).dt.strftime("%b %d").tolist())
+    make_figures(ev, windows, pred.cfg["features"])
+    print("Figures redrawn in", OUT, ":", ", ".join(sorted(p.name for p in OUT.glob("fig_*.png"))))
 
 
 # ---------------------------------------------------------------- markdown
@@ -261,4 +264,4 @@ def to_markdown(ev):
 
 
 if __name__ == "__main__":
-    main()
+    figures_only() if "--figures-only" in sys.argv[1:] else main()

@@ -28,14 +28,12 @@ def gauge_svg(p_up: float, label: str) -> str:
     side = "up" if label == "UP" else "down"
     return (
         f'<svg viewBox="0 0 320 236" class="gauge" role="img" aria-label="P(UP) {p_up:.1%}">'
-        f'<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff4d8d"/>'
-        f'<stop offset=".5" stop-color="#7c86a8"/><stop offset="1" stop-color="#22e3c4"/></linearGradient>'
-        f'<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/>'
-        f'<feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+        f'<defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#C44E52"/>'
+        f'<stop offset=".5" stop-color="#d1d5db"/><stop offset="1" stop-color="#55A868"/></linearGradient></defs>'
         f'<path d="{arc(0, 1, r)}" class="g-track"/>'
         f'<path d="{arc(0, 1, r)}" stroke="url(#gg)" class="g-arc"/>'
         f'{ticks}'
-        f'<line x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}" class="g-needle {side}" filter="url(#glow)"/>'
+        f'<line x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}" class="g-needle {side}"/>'
         f'<circle cx="{cx}" cy="{cy}" r="7" class="g-hub {side}"/>'
         f'<text x="{cx}" y="{cy + 56}" class="g-val {side}" text-anchor="middle">{p_up * 100:.1f}%</text>'
         f'<text x="{cx}" y="{cy + 78}" class="g-cap" text-anchor="middle">P(UP)</text>'
@@ -45,8 +43,15 @@ def gauge_svg(p_up: float, label: str) -> str:
         f'</svg>')
 
 
+def _coolwarm(z: float) -> str:
+    """Diverging colour like matplotlib's "coolwarm" (as in the Milestone 2 notebook): blue < 0 < red, full at |z| = 3."""
+    t = max(-1.0, min(1.0, z / 3.0))
+    mid, end = (221, 221, 221), ((180, 4, 38) if t > 0 else (59, 76, 192))
+    return "#{:02x}{:02x}{:02x}".format(*(round(m + (e - m) * abs(t)) for m, e in zip(mid, end)))
+
+
 def heatmap_svg(window: np.ndarray, features: list[str], dates: list[str]) -> str:
-    """The exact scaled input the model reads: features x days, cyan = above training mean, pink = below."""
+    """The exact scaled input the model reads: features x days, red = above the training mean, blue = below."""
     L, F = window.shape
     cw, ch, left, top = 15, 15, 112, 8
     w, h = left + L * cw + 8, top + F * ch + 32
@@ -54,10 +59,8 @@ def heatmap_svg(window: np.ndarray, features: list[str], dates: list[str]) -> st
     for j in range(F):
         for i in range(L):
             z = float(window[i, j])
-            a = min(abs(z) / 3.0, 1.0) * 0.95 + 0.05
-            col = f"rgba(34,227,196,{a:.2f})" if z >= 0 else f"rgba(255,77,141,{a:.2f})"
-            cells.append(f'<rect x="{left + i * cw}" y="{top + j * ch}" width="{cw - 2}" height="{ch - 2}" rx="2" '
-                         f'fill="{col}"><title>{escape(features[j])} on {escape(dates[i])}: z = {z:+.2f}</title></rect>')
+            cells.append(f'<rect x="{left + i * cw}" y="{top + j * ch}" width="{cw - 1}" height="{ch - 1}" '
+                         f'fill="{_coolwarm(z)}"><title>{escape(features[j])} on {escape(dates[i])}: z = {z:+.2f}</title></rect>')
     labels = "".join(f'<text x="{left - 8}" y="{top + j * ch + 11.5}" class="hm-lbl" text-anchor="end">{escape(f)}</text>'
                      for j, f in enumerate(features))
     axis = (f'<text x="{left}" y="{h - 8}" class="hm-lbl">{escape(dates[0])}</text>'
@@ -81,8 +84,8 @@ def price_chart_svg(closes: pd.DataFrame, lookback: int, width: int = 720, heigh
     area = f"{x(0):.1f},{pad_t + h} " + pts + f" {x(len(d) - 1):.1f},{pad_t + h}"
     x0 = x(max(0, len(d) - lookback))
     parts = [f'<svg viewBox="0 0 {width} {height}" class="chart" role="img" aria-label="Recent closing prices">',
-             '<defs><linearGradient id="pa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22e3c4" stop-opacity=".28"/>'
-             '<stop offset="1" stop-color="#22e3c4" stop-opacity="0"/></linearGradient></defs>',
+             '<defs><linearGradient id="pa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4C72B0" stop-opacity=".14"/>'
+             '<stop offset="1" stop-color="#4C72B0" stop-opacity="0"/></linearGradient></defs>',
              f'<rect x="{x0:.1f}" y="{pad_t}" width="{pad_l + w - x0:.1f}" height="{h}" class="c-window"/>',
              f'<text x="{x0 + 6:.1f}" y="{pad_t + h - 8}" class="c-lbl">MODEL INPUT · {lookback} DAYS</text>']
     for frac in (0, 0.5, 1):

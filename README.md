@@ -61,10 +61,11 @@ src/model.py            the model classes from the notebook, built from config.j
 src/inference.py        Predictor: loads artefacts once, predict(), per-stage timing
 src/evaluation.py       ROC-AUC, Wilson intervals, baselines, confidence wording (pure NumPy)
 src/charts.py           server-side SVG: gauge, input heat-map, price chart
-templates/, static/     the interface (no external libraries, works offline)
+templates/, static/     the interface: light, minimal design (no external libraries, works offline)
 model/                  best_model.pth, config.json, classes.json, validation_summary.json
 tests/                  pytest suite + fixtures (parity cases, invalid files)
-scripts/generate_evidence.py   Milestone 3 evidence tables and figures
+scripts/generate_evidence.py   Milestone 3 evidence tables and figures (--figures-only redraws the figures)
+scripts/render_pages.py        saves the app's pages, rendered by the real model, to evidence/pages/
 notebook/training.ipynb        Milestone 2: data, model, training, fine-tuning, export
 notebook/m3_export_for_app.ipynb  validation check, calibration bins, parity cases
 examples/               unseen CSV files (not from the training data)
@@ -97,7 +98,7 @@ Full tables and figures: [`evidence/evidence.md`](evidence/evidence.md) (regener
 | CPU time, one prediction | 6.5 ms end to end (forward pass 0.42 ms), MacBook CPU |
 | Automated tests | 48 passed |
 
-![3D: accuracy on unseen files](evidence/fig_unseen_accuracy_3d.png)
+![Unseen files, input window and CPU time](evidence/fig_unseen_evidence.png)
 
 ## Limitations
 
