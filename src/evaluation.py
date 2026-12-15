@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Pure-NumPy helpers for honest reporting: metrics, intervals and confidence wording.
 
 No PyTorch here, so these functions are unit-tested without the model.

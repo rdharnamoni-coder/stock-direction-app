@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Server-side SVG graphics, so the page needs no JavaScript library and no internet."""
 from __future__ import annotations
 

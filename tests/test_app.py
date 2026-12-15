@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """End-to-end tests of the Flask routes with the REAL exported model: smoke test + invalid inputs."""
 import io
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 # One command for the whole laptop side of Milestone 3 (macOS / Linux):
 #   bash run_all.sh
 # 1. creates .venv and installs pinned packages   2. downloads the unseen test files

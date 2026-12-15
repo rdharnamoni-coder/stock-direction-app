@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Download the unseen test inputs into examples/ (run once, needs internet; the app itself does not).
 
     python scripts/download_unseen.py

@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Inference: load the exported artefacts ONCE, then predict() on one stock's prices.
 
 Artefacts (all written by the notebooks, never edited by hand):

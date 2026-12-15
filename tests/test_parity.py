@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Parity: the same three inputs give the same probabilities in the notebook and in the app.
 
 tests/fixtures/parity/ is written by notebook/m3_export_for_app.ipynb: three raw price files

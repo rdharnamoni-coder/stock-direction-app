@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Flask routes only. No model code lives here: see src/inference.py.
 
 Run:  python app.py      then open http://127.0.0.1:5000

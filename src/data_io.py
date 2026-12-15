@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Reading and validating an uploaded price file.
 
 Accepts one stock's daily price history as CSV in the common free formats:

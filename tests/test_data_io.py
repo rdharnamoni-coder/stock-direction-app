@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Uploaded files: common formats are accepted, bad files give a clear message (never a crash)."""
 import pandas as pd
 import pytest

@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """The app's preprocessing must match training and must never look into the future."""
 import numpy as np
 import pandas as pd

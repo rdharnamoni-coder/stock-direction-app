@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Model architectures, rebuilt from model/config.json.
 
 The two classes are copied unchanged from section 5 of notebook/training.ipynb, so

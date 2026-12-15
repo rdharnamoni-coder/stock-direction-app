@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Preprocessing for inference - the SAME steps as the training notebook.
 
 Every function mirrors a cell of notebook/training.ipynb:

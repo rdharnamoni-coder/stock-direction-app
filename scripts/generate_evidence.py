@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Collect ALL Milestone 3 testing evidence in one run, with figures for the report.
 
     python scripts/generate_evidence.py                  # measure everything, then draw the figures

@@ -1,3 +1,4 @@
+# Written with help from Claude (Anthropic) as a coding assistant, Dec 2026; read, run and tested by the author. See README > Credits.
 """Save the application's pages, rendered with the real model, to evidence/pages/ (used for the report screenshots).
 
     python scripts/render_pages.py
