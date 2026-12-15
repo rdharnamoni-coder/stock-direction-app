@@ -4,32 +4,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Model card — DIRECTION·AI</title>
+  <title>Model card — Direction AI</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <div class="sky" aria-hidden="true"><span class="aurora a1"></span><span class="aurora a2"></span><span class="aurora a3"></span></div>
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="/"><span class="logo">◢◣</span> DIRECTION<span class="dot">·</span>AI</a>
+      <a class="brand" href="/" aria-label="Direction AI, home">
+        <svg class="mark" viewBox="0 0 34 22" aria-hidden="true">
+          <defs><linearGradient id="markg" x1="0" x2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#36C5F0"/></linearGradient></defs>
+          <line x1="0" y1="12" x2="34" y2="12" class="m-flip"/>
+          <polyline points="1,17 8,13 13,15 19,6 25,10 33,3" class="m-line" pathLength="1"/>
+        </svg>
+        <span>Direction <b>AI</b></span>
+      </a>
       <nav>
         <a href="/">Predict</a>
         <a href="/model">Model card</a>
-        <span class="status"><span class="pulse"></span>LSTMOnly · CPU · offline</span>
+        <span class="status"><span class="pulse"></span>LSTMOnly on CPU, offline</span>
       </nav>
     </div>
-    <div class="banner">EDUCATIONAL PROTOTYPE — NOT FINANCIAL ADVICE</div>
+    <div class="banner">Educational prototype — not financial advice</div>
   </header>
   <main class="wrap">
     
-<section class="hero">
-  <p class="eyebrow mono">// MODEL CARD</p>
+<section class="hero solo">
+  <div>
+  <span class="k">Model card</span>
   <h1>LSTMOnly</h1>
   <p class="lead">Everything on this page is read from the exported files in <code>model/</code>, not typed into the app.</p>
+  </div>
 </section>
 
 <div class="grid2">
   <section class="panel">
-    <div class="panel-h mono"><span>A</span> ARCHITECTURE</div>
+    <h2 class="panel-h">Architecture</h2>
     <table>
       <tr><td>Class</td><td class="mono">LSTMOnly</td></tr>
       <tr><td>model</td><td class="mono">lstm</td></tr><tr><td>lookback</td><td class="mono">30</td></tr><tr><td>d_model</td><td class="mono">64</td></tr><tr><td>lstm_layers</td><td class="mono">1</td></tr><tr><td>n_heads</td><td class="mono">4</td></tr><tr><td>tf_layers</td><td class="mono">2</td></tr><tr><td>ff_mult</td><td class="mono">2</td></tr><tr><td>dropout</td><td class="mono">0.2</td></tr><tr><td>hidden</td><td class="mono">64</td></tr><tr><td>layers</td><td class="mono">2</td></tr>
@@ -40,7 +50,7 @@
     </table>
   </section>
   <section class="panel">
-    <div class="panel-h mono"><span>B</span> DATA</div>
+    <h2 class="panel-h">Data</h2>
     <table>
       <tr><td>Source</td><td>Kaggle camnugent/sandp500 (CC0)</td></tr>
       <tr><td>Stocks</td><td class="mono">100</td></tr>
@@ -55,7 +65,7 @@
 
 
 <section class="panel">
-  <div class="panel-h mono"><span>C</span> VALIDATION · 18,900 PREDICTIONS</div>
+  <h2 class="panel-h">Validation <small>18,900 predictions</small></h2>
   <table>
     <tr><th>Metric</th><th class="num">Value</th></tr>
     <tr class="me"><td>Model accuracy</td><td class="num mono">51.8%</td></tr>
@@ -63,7 +73,7 @@
     <tr><td>Reversal rule accuracy</td><td class="num mono">52.6%</td></tr>
     <tr><td>Always-UP accuracy</td><td class="num mono">51.5%</td></tr>
   </table>
-  <h3 class="mono sub">CALIBRATION — HOW OFTEN IT WAS RIGHT AT EACH CONFIDENCE LEVEL</h3>
+  <h3 class="sub">Calibration: how often it was right at each confidence level</h3>
   <table>
     <tr><th>Distance of P(UP) from 50%</th><th class="num">Cases</th><th class="num">Accuracy</th></tr>
     <tr><td class="mono">0–1 points</td>
@@ -84,7 +94,7 @@
 
 
 <section class="panel scope">
-  <div class="scope-k mono">LIMITATIONS</div>
+  <h2 class="panel-h">Limitations</h2>
   <ul>
     <li>Daily direction is close to random; on validation the model did not beat a one-line reversal rule.</li>
     <li>Survivorship bias: trained only on companies still in the S&amp;P 500 in 2018.</li>
@@ -95,20 +105,51 @@
 </section>
 
   </main>
-  <footer class="wrap foot mono">
-    LSTMOnly · 53,697 params · 30-day window × 13 features ·
-    data: Kaggle camnugent/sandp500 (CC0) · train ≤ 2016-06-30 · validation ≤ 2017-03-31 · runs locally, no internet
+  <footer class="wrap foot">
+    LSTMOnly with 53,697 parameters, reading a 30-day window of 13 features.
+    Data: Kaggle camnugent/sandp500 (CC0); training labels to 2016-06-30, validation to 2017-03-31. Runs locally, with no internet.
   </footer>
-  <div id="loading" class="loading" hidden>
-    <div class="scan"></div>
-    <div class="mono">RUNNING INFERENCE<span class="blink">_</span></div>
-    <div class="steps mono">parse csv → clean → 13 features → scale → LSTMOnly → P(UP)</div>
+  <div id="loading" class="loading" hidden role="status" aria-live="polite">
+    <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>Running the model</p>
+    <ol class="steps"><li>Read the CSV</li><li>Clean</li><li>13 features</li><li>Scale</li><li>LSTMOnly</li><li>P(UP)</li></ol>
   </div>
   <script>
-    // Show a loading overlay while the server computes (no external libraries).
-    document.querySelectorAll("form[data-predict]").forEach(f =>
-      f.addEventListener("submit", () => { document.getElementById("loading").hidden = false; }));
-    window.addEventListener("pageshow", () => { document.getElementById("loading").hidden = true; });
+    // Small touches, no libraries: a loading screen while the server works, numbers that count up to their
+    // final value, and a soft light that follows the pointer across panels. All of it is skipped when the
+    // visitor asks for reduced motion; the page is complete without it.
+    (function () {
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var overlay = document.getElementById("loading");
+      document.querySelectorAll("form[data-predict]").forEach(function (f) {
+        f.addEventListener("submit", function () {
+          overlay.hidden = false;
+          var steps = overlay.querySelectorAll(".steps li"), k = 0;
+          if (!calm) setInterval(function () { steps.forEach(function (s, j) { s.classList.toggle("on", j === k % steps.length); }); k++; }, 260);
+        });
+      });
+      window.addEventListener("pageshow", function () { overlay.hidden = true; });
+      if (calm) return;
+      document.querySelectorAll("[data-count]").forEach(function (el) {
+        var to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || "1", 10), delay = parseFloat(el.dataset.delay || "500"), t0 = null;
+        el.textContent = (0).toFixed(dec);
+        setTimeout(function () {
+          requestAnimationFrame(function step(t) {
+            if (t0 === null) t0 = t;
+            var x = Math.min((t - t0) / 1500, 1), e = 1 - Math.pow(1 - x, 3);
+            el.textContent = (to * e).toFixed(dec);
+            if (x < 1) requestAnimationFrame(step);
+          });
+        }, delay);
+      });
+      document.addEventListener("pointermove", function (ev) {
+        document.querySelectorAll(".panel").forEach(function (p) {
+          var r = p.getBoundingClientRect();
+          p.style.setProperty("--mx", (ev.clientX - r.left) + "px");
+          p.style.setProperty("--my", (ev.clientY - r.top) + "px");
+        });
+      });
+    })();
   </script>
 </body>
 </html>

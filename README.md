@@ -61,7 +61,8 @@ src/model.py            the model classes from the notebook, built from config.j
 src/inference.py        Predictor: loads artefacts once, predict(), per-stage timing
 src/evaluation.py       ROC-AUC, Wilson intervals, baselines, confidence wording (pure NumPy)
 src/charts.py           server-side SVG: gauge, input heat-map, price chart
-templates/, static/     the interface: light, minimal design (no external libraries, works offline)
+templates/, static/     the interface: dark design with CSS animations (no external libraries, works offline;
+                        all motion stops under the browser's reduced-motion setting)
 model/                  best_model.pth, config.json, classes.json, validation_summary.json
 tests/                  pytest suite + fixtures (parity cases, invalid files)
 scripts/generate_evidence.py   Milestone 3 evidence tables and figures (--figures-only redraws the figures)

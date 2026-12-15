@@ -4,38 +4,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DIRECTION·AI — next-day stock direction</title>
+  <title>Direction AI — next-day stock direction</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <div class="sky" aria-hidden="true"><span class="aurora a1"></span><span class="aurora a2"></span><span class="aurora a3"></span></div>
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="/"><span class="logo">◢◣</span> DIRECTION<span class="dot">·</span>AI</a>
+      <a class="brand" href="/" aria-label="Direction AI, home">
+        <svg class="mark" viewBox="0 0 34 22" aria-hidden="true">
+          <defs><linearGradient id="markg" x1="0" x2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#36C5F0"/></linearGradient></defs>
+          <line x1="0" y1="12" x2="34" y2="12" class="m-flip"/>
+          <polyline points="1,17 8,13 13,15 19,6 25,10 33,3" class="m-line" pathLength="1"/>
+        </svg>
+        <span>Direction <b>AI</b></span>
+      </a>
       <nav>
         <a href="/">Predict</a>
         <a href="/model">Model card</a>
-        <span class="status"><span class="pulse"></span>LSTMOnly · CPU · offline</span>
+        <span class="status"><span class="pulse"></span>LSTMOnly on CPU, offline</span>
       </nav>
     </div>
-    <div class="banner">EDUCATIONAL PROTOTYPE — NOT FINANCIAL ADVICE</div>
+    <div class="banner">Educational prototype — not financial advice</div>
   </header>
   <main class="wrap">
     
 <section class="hero">
-  <p class="eyebrow mono">// LSTM · NEXT-DAY DIRECTION</p>
-  <h1>Will the next close be <span class="up-t">higher</span> or <span class="down-t">lower</span>?</h1>
-  <p class="lead">Upload one stock's recent daily prices. A neural network trained on
-    100 large US stocks estimates the probability
-    that the <strong>next trading day's close</strong> will be higher than the last close in your file.</p>
+  <div class="hero-copy">
+    <h1>Will the next close be higher?</h1>
+    <p class="lead">Upload one stock's recent daily prices. An LSTM trained on
+      100 large US stocks estimates the probability
+      that the next trading day's close is higher than the last close in your file, and shows how often it has been right before.</p>
+  </div>
+  <svg class="horizon" viewBox="0 0 520 240" role="img" aria-label="A price line crossing the 50 percent coin-flip line">
+    <defs>
+      <linearGradient id="hpath" x1="0" x2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset=".6" stop-color="#36C5F0"/><stop offset="1" stop-color="#2DE1A6"/></linearGradient>
+      <linearGradient id="harea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#36C5F0" stop-opacity=".22"/><stop offset="1" stop-color="#36C5F0" stop-opacity="0"/></linearGradient>
+      <filter id="hglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g class="h-grid"><line x1="0" x2="520" y1="40" y2="40"/><line x1="0" x2="520" y1="85" y2="85"/><line x1="0" x2="520" y1="175" y2="175"/><line x1="0" x2="520" y1="220" y2="220"/></g>
+    <polygon class="h-area" points="10,170 40,150 70,165 100,140 130,152 160,118 190,135 220,128 250,150 280,120 310,132 340,104 370,124 400,110 430,138 460,112 490,96 490,232 10,232"/>
+    <line x1="0" x2="520" y1="130" y2="130" class="h-flip-glow"/><line x1="0" x2="520" y1="130" y2="130" class="h-flip"/>
+    <text x="8" y="122" class="h-flip-t">50% — a coin flip</text>
+    <polyline class="h-path" pathLength="1" points="10,170 40,150 70,165 100,140 130,152 160,118 190,135 220,128 250,150 280,120 310,132 340,104 370,124 400,110 430,138 460,112 490,96"/>
+    <circle cx="490" cy="96" r="6" class="h-dot"/><circle cx="490" cy="96" r="6" class="h-ring"/>
+    <text x="482" y="64" class="h-tag" text-anchor="end">Tomorrow?</text>
+    <text x="482" y="82" class="h-sub" text-anchor="end">Above the line means UP, below means DOWN</text>
+  </svg>
 </section>
 
 <section class="panel scope">
-  <div class="scope-k mono">SCOPE</div>
+  <h2 class="panel-h">Scope</h2>
   <div>A teaching prototype that shows what a neural network can, and cannot, learn from past prices.
   
     On 18,900 held-out validation days it was right
-    <strong class="mono">51.8%</strong> of the time, against
-    <strong class="mono">52.6%</strong> for a one-line rule
+    <strong>51.8%</strong> of the time, against
+    <strong>52.6%</strong> for a one-line rule
     ("UP after a down day") and 50% for a coin flip.
   
   Do not use it for investment decisions.</div>
@@ -44,56 +68,88 @@
 
 
 <form class="panel upload" action="/predict" method="post" enctype="multipart/form-data" data-predict>
-  <div class="panel-h mono"><span>01</span> INPUT</div>
+  <h2 class="panel-h">Your price file</h2>
   <label class="drop" id="drop">
     <input type="file" name="file" id="file" accept=".csv,.txt">
-    <div class="drop-icon">⇪</div>
-    <div class="drop-main" id="drop-main">Drop a price CSV here, or click to choose</div>
-    <div class="drop-sub">Date · Open · High · Low · Close · Volume — Yahoo Finance, Nasdaq.com, Stooq and Kaggle formats.
-      At least 50 trading days (≈3 months), up to 2 MB.</div>
+    <svg class="drop-icon" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 29V10M14 17l8-8 8 8"/><path d="M9 27v6a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3v-6"/></svg>
+    <div class="drop-main" id="drop-main">Drop a price CSV here, or click to choose one</div>
+    <div class="drop-sub">Columns Date, Open, High, Low, Close and Volume, as downloaded from Yahoo Finance, Nasdaq.com, Stooq or Kaggle.
+      At least 50 trading days (about three months), up to 2 MB.</div>
   </label>
   
-  <div class="or mono">— OR PICK AN EXAMPLE —</div>
+  <div class="or">or try an example file</div>
   <select name="example" aria-label="Example file">
-    <option value="">none — use my upload</option>
+    <option value="">None, use my upload</option>
     <option value="examples/AAPL_2025.csv">AAPL_2025  ·  unseen data</option><option value="examples/HSBA_L_2025.csv">HSBA_L_2025  ·  unseen data</option><option value="examples/SPY_2025.csv">SPY_2025  ·  unseen data</option><option value="examples/TSLA_2025.csv">TSLA_2025  ·  unseen data</option><option value="parity/parity_1_MU_2017-01-19.csv">parity_1_MU_2017-01-19  ·  dataset, validation period</option><option value="parity/parity_2_CMCSA_2017-02-22.csv">parity_2_CMCSA_2017-02-22  ·  dataset, validation period</option><option value="parity/parity_3_BAC_2016-07-05.csv">parity_3_BAC_2016-07-05  ·  dataset, validation period</option>
   </select>
   
-  <button type="submit">RUN PREDICTION <span>→</span></button>
+  <button type="submit">Run prediction</button>
 </form>
 
-<section class="pipeline mono" aria-label="Processing pipeline">
-  <div class="node">CSV</div><div class="edge"></div>
-  <div class="node">CLEAN</div><div class="edge"></div>
-  <div class="node">13 FEATURES</div><div class="edge"></div>
-  <div class="node">TRAIN SCALER</div><div class="edge"></div>
-  <div class="node hot">LSTMOnly</div><div class="edge"></div>
-  <div class="node">P(UP)</div>
-</section>
+<ol class="pipeline" aria-label="What happens to your file">
+  <li><span class="node">Your CSV</span><span class="edge"></span></li>
+  <li><span class="node">Clean</span><span class="edge"></span></li>
+  <li><span class="node">13 features</span><span class="edge"></span></li>
+  <li><span class="node">Training scaler</span><span class="edge"></span></li>
+  <li><span class="node hot">LSTMOnly</span><span class="edge"></span></li>
+  <li><span class="node">P(UP)</span></li>
+</ol>
 
 <script>
   const inp = document.getElementById("file"), drop = document.getElementById("drop"), main = document.getElementById("drop-main");
-  inp.addEventListener("change", () => { if (inp.files.length) { main.textContent = "▸ " + inp.files[0].name; drop.classList.add("ready"); } });
+  inp.addEventListener("change", () => { if (inp.files.length) { main.textContent = "Ready: " + inp.files[0].name; drop.classList.add("ready"); } });
   ["dragenter", "dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(e => drop.addEventListener(e, () => drop.classList.remove("over")));
   drop.addEventListener("drop", ev => { ev.preventDefault(); inp.files = ev.dataTransfer.files; inp.dispatchEvent(new Event("change")); });
 </script>
 
   </main>
-  <footer class="wrap foot mono">
-    LSTMOnly · 53,697 params · 30-day window × 13 features ·
-    data: Kaggle camnugent/sandp500 (CC0) · train ≤ 2016-06-30 · validation ≤ 2017-03-31 · runs locally, no internet
+  <footer class="wrap foot">
+    LSTMOnly with 53,697 parameters, reading a 30-day window of 13 features.
+    Data: Kaggle camnugent/sandp500 (CC0); training labels to 2016-06-30, validation to 2017-03-31. Runs locally, with no internet.
   </footer>
-  <div id="loading" class="loading" hidden>
-    <div class="scan"></div>
-    <div class="mono">RUNNING INFERENCE<span class="blink">_</span></div>
-    <div class="steps mono">parse csv → clean → 13 features → scale → LSTMOnly → P(UP)</div>
+  <div id="loading" class="loading" hidden role="status" aria-live="polite">
+    <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>Running the model</p>
+    <ol class="steps"><li>Read the CSV</li><li>Clean</li><li>13 features</li><li>Scale</li><li>LSTMOnly</li><li>P(UP)</li></ol>
   </div>
   <script>
-    // Show a loading overlay while the server computes (no external libraries).
-    document.querySelectorAll("form[data-predict]").forEach(f =>
-      f.addEventListener("submit", () => { document.getElementById("loading").hidden = false; }));
-    window.addEventListener("pageshow", () => { document.getElementById("loading").hidden = true; });
+    // Small touches, no libraries: a loading screen while the server works, numbers that count up to their
+    // final value, and a soft light that follows the pointer across panels. All of it is skipped when the
+    // visitor asks for reduced motion; the page is complete without it.
+    (function () {
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var overlay = document.getElementById("loading");
+      document.querySelectorAll("form[data-predict]").forEach(function (f) {
+        f.addEventListener("submit", function () {
+          overlay.hidden = false;
+          var steps = overlay.querySelectorAll(".steps li"), k = 0;
+          if (!calm) setInterval(function () { steps.forEach(function (s, j) { s.classList.toggle("on", j === k % steps.length); }); k++; }, 260);
+        });
+      });
+      window.addEventListener("pageshow", function () { overlay.hidden = true; });
+      if (calm) return;
+      document.querySelectorAll("[data-count]").forEach(function (el) {
+        var to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || "1", 10), delay = parseFloat(el.dataset.delay || "500"), t0 = null;
+        el.textContent = (0).toFixed(dec);
+        setTimeout(function () {
+          requestAnimationFrame(function step(t) {
+            if (t0 === null) t0 = t;
+            var x = Math.min((t - t0) / 1500, 1), e = 1 - Math.pow(1 - x, 3);
+            el.textContent = (to * e).toFixed(dec);
+            if (x < 1) requestAnimationFrame(step);
+          });
+        }, delay);
+      });
+      document.addEventListener("pointermove", function (ev) {
+        document.querySelectorAll(".panel").forEach(function (p) {
+          var r = p.getBoundingClientRect();
+          p.style.setProperty("--mx", (ev.clientX - r.left) + "px");
+          p.style.setProperty("--my", (ev.clientY - r.top) + "px");
+        });
+      });
+    })();
   </script>
 </body>
 </html>

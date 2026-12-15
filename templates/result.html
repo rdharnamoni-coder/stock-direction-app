@@ -1,26 +1,30 @@
 {% extends "base.html" %}
-{% block title %}{{ r.label }} · P(UP) {{ '%.1f' % (r.p_up * 100) }}% — DIRECTION·AI{% endblock %}
+{% block title %}{{ r.label }}, P(UP) {{ '%.1f' % (r.p_up * 100) }}% — Direction AI{% endblock %}
 {% block content %}
-<p class="crumb mono"><a href="{{ url_for('index') }}">← NEW PREDICTION</a> · {{ filename }}{% if info.ticker %} · {{ info.ticker }}{% endif %}</p>
+{% set is_up = r.label == classes[1] %}
+<p class="crumb"><a href="{{ url_for('index') }}">New prediction</a><span class="file">{{ filename }}</span>{% if info.ticker %}<span class="file">{{ info.ticker }}</span>{% endif %}</p>
 
-<section class="panel verdict-panel">
-  <div class="verdict">
-    <div class="mono k">PREDICTION · TRADING DAY AFTER {{ r.last_date }}</div>
-    <div class="big {{ 'up' if r.label == classes[1] else 'down' }}">{{ '▲' if r.label == classes[1] else '▼' }} {{ r.label }}</div>
-    <div class="stats">
-      <div><span class="k mono">P(UP)</span><span class="v mono">{{ '%.1f' % (r.p_up * 100) }}%</span></div>
-      <div><span class="k mono">CONFIDENCE</span><span class="v conf-{{ r.confidence|replace(' ', '-') }}">{{ r.confidence|upper }}</span></div>
-      <div><span class="k mono">THRESHOLD</span><span class="v mono">{{ '%.0f' % (r.threshold * 100) }}%</span></div>
+<section class="verdict {{ 'up' if is_up else 'down' }}" aria-label="Prediction">
+  <div>
+    <span class="k">Prediction for the trading day after {{ r.last_date }}</span>
+    <div class="big">
+      <svg viewBox="0 0 54 54" aria-hidden="true"><path d="{{ 'M27 6 L50 46 H4 Z' if is_up else 'M27 48 L50 8 H4 Z' }}" fill="currentColor"/></svg>
+      {{ r.label }}
     </div>
+    <dl class="stats">
+      <div><dt>P(UP)</dt><dd><span data-count="{{ '%.1f' % (r.p_up * 100) }}" data-dec="1">{{ '%.1f' % (r.p_up * 100) }}</span>%</dd></div>
+      <div><dt>Confidence</dt><dd class="conf-{{ r.confidence|replace(' ', '-') }}">{{ r.confidence|capitalize }}</dd></div>
+      <div><dt>Threshold</dt><dd>{{ '%.0f' % (r.threshold * 100) }}%</dd></div>
+    </dl>
     <p class="explain">{{ r.confidence_text }}
       {% if r.calibration %}{% set c = r.calibration %}
         On validation data, when P(UP) was
         {% if c.margin_high >= 0.5 %}more than {{ '%.0f' % (c.margin_low * 100) }} points{% else %}{{ '%.0f' % (c.margin_low * 100) }}–{{ '%.0f' % (c.margin_high * 100) }} points{% endif %}
-        from 50%, the model's call was right <strong class="mono">{{ '%.1f' % (c.accuracy * 100) }}%</strong> of the time
+        from 50%, the model's call was right <strong>{{ '%.1f' % (c.accuracy * 100) }}%</strong> of the time
         ({{ '{:,}'.format(c.n) }} cases).
       {% endif %}</p>
     {% if r.extreme_share > 0.05 %}
-    <p class="warn">⚠ {{ '%.0f' % (r.extreme_share * 100) }}% of input values are more than 3 standard deviations from what the
+    <p class="warn">{{ '%.0f' % (r.extreme_share * 100) }}% of input values are more than 3 standard deviations from what the
       model saw in training. Unusual markets are where this model is least reliable.</p>
     {% endif %}
   </div>
@@ -29,55 +33,71 @@
 
 <div class="grid2">
   <section class="panel">
-    <div class="panel-h mono"><span>02</span> WHAT THE MODEL SEES</div>
+    <h2 class="panel-h">What the model sees</h2>
     {{ heatmap|safe }}
-    <p class="hint">The exact scaled input: {{ cfg.n_features }} features × {{ cfg.lookback }} days ({{ r.window_start }} – {{ r.last_date }}).
-      <span class="hm-red">Red</span> = above the training average, <span class="hm-blue">blue</span> = below (the colour scale of the Milestone 2 notebook); hover a cell for its value.</p>
+    <p class="hint">The exact scaled input: {{ cfg.n_features }} features × {{ cfg.lookback }} days ({{ r.window_start }} to {{ r.last_date }}).
+      <span class="hm-up">Red</span> is above the training average, <span class="hm-down">blue</span> below, on the blue–red scale of the
+      Milestone 2 notebook. Hover a cell for its value.</p>
   </section>
   <section class="panel">
-    <div class="panel-h mono"><span>03</span> INFERENCE TRACE</div>
-    <pre class="trace">{% set t = r.timings_ms %}<span class="ok">✓</span> read + validate csv   {{ '%7.2f' % t.read_validate }} ms   {{ info.rows }} rows
-<span class="ok">✓</span> clean (training rules) {{ '%7.2f' % t.clean }} ms   {{ info.rows_with_missing_values }} rows repaired
-<span class="ok">✓</span> features (causal)      {{ '%7.2f' % t.features }} ms   {{ cfg.n_features }} per day
-<span class="ok">✓</span> scale + window         {{ '%7.2f' % t.scale_window }} ms   {{ cfg.lookback }}×{{ cfg.n_features }}
-<span class="ok">✓</span> {{ '%-22s' % (cfg.model_class ~ ' forward') }} {{ '%7.2f' % t.forward }} ms   {{ '{:,}'.format(n_params) }} params
-<span class="dim">─────────────────────────────────────────────</span>
-  P(UP) = sigmoid(logit)  = <span class="{{ 'up-t' if r.label == classes[1] else 'down-t' }}">{{ '%.6f' % r.p_up }}</span>
-  decision ≥ {{ '%.2f' % r.threshold }}         → {{ r.label }}
-  device                  = cpu</pre>
+    <h2 class="panel-h">Inference trace</h2>
+    {% set t = r.timings_ms %}<pre class="trace"><span class="tl" style="--d:0"><span class="ok">✓</span> read + validate csv    {{ '%7.2f' % t.read_validate }} ms   {{ info.rows }} rows</span>
+<span class="tl" style="--d:1"><span class="ok">✓</span> clean (training rules) {{ '%7.2f' % t.clean }} ms   {{ info.rows_with_missing_values }} rows repaired</span>
+<span class="tl" style="--d:2"><span class="ok">✓</span> features (causal)      {{ '%7.2f' % t.features }} ms   {{ cfg.n_features }} per day</span>
+<span class="tl" style="--d:3"><span class="ok">✓</span> scale + window         {{ '%7.2f' % t.scale_window }} ms   {{ cfg.lookback }}×{{ cfg.n_features }}</span>
+<span class="tl" style="--d:4"><span class="ok">✓</span> {{ '%-22s' % (cfg.model_class ~ ' forward') }} {{ '%7.2f' % t.forward }} ms   {{ '{:,}'.format(n_params) }} params</span>
+<span class="tl dim" style="--d:5">─────────────────────────────────────────────</span>
+<span class="tl" style="--d:6">  P(UP) = sigmoid(logit)  = <span class="{{ 'up-t' if is_up else 'down-t' }}">{{ '%.6f' % r.p_up }}</span></span>
+<span class="tl" style="--d:7">  decision ≥ {{ '%.2f' % r.threshold }}         → {{ r.label }}</span>
+<span class="tl" style="--d:8">  device                  = cpu <span class="cursor"></span></span></pre>
   </section>
 </div>
 
 <section class="panel">
-  <div class="panel-h mono"><span>04</span> RECENT PRICES</div>
+  <h2 class="panel-h">Recent prices</h2>
   {{ price_svg|safe }}
-  <p class="hint">Last close <span class="mono">{{ '{:,.2f}'.format(r.last_close) }}</span> on {{ r.last_date }}.</p>
+  <p class="hint">Last close {{ '{:,.2f}'.format(r.last_close) }} on {{ r.last_date }}. The shaded band is the window the model read.</p>
 </section>
 
 {% if r.backtest and r.backtest.n > 0 %}{% set b = r.backtest %}
+{% macro pos(v) %}{{ '%.2f' % ([[(v - 0.40) / 0.25 * 100, 0]|max, 100]|min) }}{% endmacro %}
 <section class="panel">
-  <div class="panel-h mono"><span>05</span> LIVE CHECK ON THIS FILE</div>
-  <p class="hint">Every earlier day in your file whose next-day outcome is known ({{ b.first_date }} onwards, {{ b.n }} days),
-    scored at the same {{ '%.0f' % (r.threshold * 100) }}% threshold.</p>
+  <h2 class="panel-h">Live check on this file <small>{{ b.n }} earlier days with a known outcome, from {{ b.first_date }}</small></h2>
+  <div class="dots" role="img" aria-label="Accuracy of each method on this file compared with a 50 percent coin flip">
+    <div class="d-row me"><span>This model</span>
+      <span class="d-track"><span class="d-flip" style="left: {{ pos(0.5) }}%"></span>
+        <span class="d-ci" style="left: {{ pos(b.model_acc_ci[0]) }}%; width: {{ '%.2f' % (pos(b.model_acc_ci[1])|float - pos(b.model_acc_ci[0])|float) }}%"></span>
+        <span class="d-dot" style="left: {{ pos(b.model_acc) }}%"></span></span>
+      <span class="d-val">{{ '%.1f' % (b.model_acc * 100) }}%</span></div>
+    <div class="d-row"><span>Reversal rule</span>
+      <span class="d-track"><span class="d-flip" style="left: {{ pos(0.5) }}%"></span><span class="d-dot" style="left: {{ pos(b.reversal_acc) }}%"></span></span>
+      <span class="d-val">{{ '%.1f' % (b.reversal_acc * 100) }}%</span></div>
+    <div class="d-row"><span>Always say UP</span>
+      <span class="d-track"><span class="d-flip" style="left: {{ pos(0.5) }}%"></span><span class="d-dot" style="left: {{ pos(b.always_up_acc) }}%"></span></span>
+      <span class="d-val">{{ '%.1f' % (b.always_up_acc * 100) }}%</span></div>
+    <div class="d-row"><span>Coin flip</span>
+      <span class="d-track"><span class="d-flip" style="left: {{ pos(0.5) }}%"></span><span class="d-dot" style="left: {{ pos(0.5) }}%"></span></span>
+      <span class="d-val">50.0%</span></div>
+    <div class="d-axis">{% for v in [0.40, 0.45, 0.50, 0.55, 0.60, 0.65] %}<span style="left: {{ pos(v) }}%">{{ '%.0f' % (v * 100) }}%</span>{% endfor %}</div>
+  </div>
   <table>
-    <tr><th>Method</th><th class="num">Accuracy</th><th></th></tr>
-    <tr class="me"><td>This model</td><td class="num mono">{{ '%.1f' % (b.model_acc * 100) }}%</td>
-      <td class="ci mono">95% CI {{ '%.1f' % (b.model_acc_ci[0] * 100) }}–{{ '%.1f' % (b.model_acc_ci[1] * 100) }}%</td></tr>
-    <tr><td>Reversal rule — UP after a down day</td><td class="num mono">{{ '%.1f' % (b.reversal_acc * 100) }}%</td><td></td></tr>
-    <tr><td>Always say UP</td><td class="num mono">{{ '%.1f' % (b.always_up_acc * 100) }}%</td><td></td></tr>
-    <tr><td>Coin flip</td><td class="num mono">50.0%</td><td></td></tr>
+    <tr><th>Method</th><th class="num">Accuracy</th><th class="num">95% interval</th></tr>
+    <tr class="me"><td>This model</td><td class="num">{{ '%.1f' % (b.model_acc * 100) }}%</td>
+      <td class="ci">{{ '%.1f' % (b.model_acc_ci[0] * 100) }}–{{ '%.1f' % (b.model_acc_ci[1] * 100) }}%</td></tr>
+    <tr><td>Reversal rule, UP after a down day</td><td class="num">{{ '%.1f' % (b.reversal_acc * 100) }}%</td><td></td></tr>
+    <tr><td>Always say UP</td><td class="num">{{ '%.1f' % (b.always_up_acc * 100) }}%</td><td></td></tr>
   </table>
   <p class="explain">
     {% if b.ci_includes_coin_flip %}The 95% interval includes 50%: on this file the model is
       <strong>not distinguishable from a coin flip</strong>.{% else %}The 95% interval excludes 50% on this file.{% endif %}
-    {% if b.model_auc is not none %} ROC-AUC <span class="mono">{{ '%.3f' % b.model_auc }}</span> (0.5 = no skill).{% endif %}
+    {% if b.model_auc is not none %} ROC-AUC {{ '%.3f' % b.model_auc }} (0.5 means no skill).{% endif %}
     {% if not b.beats_reversal %} The simple reversal rule did at least as well.{% endif %}
   </p>
 </section>
 {% endif %}
 
 <section class="panel scope">
-  <div class="scope-k mono">WHAT THIS IS FOR</div>
+  <h2 class="panel-h">What this is for</h2>
   <div>An educational prototype showing what a neural network can and cannot learn from past prices. Daily stock
   direction is close to random.{% if validation %} On held-out validation data the model was right
   {{ '%.1f' % (validation.val_accuracy * 100) }}% of the time, against {{ '%.1f' % (validation.reversal_accuracy * 100) }}%

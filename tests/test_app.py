@@ -23,7 +23,7 @@ def upload(client, data: bytes, name="prices.csv", url="/predict"):
 
 
 def test_home_and_model_card(client):
-    assert b"NOT FINANCIAL ADVICE" in client.get("/").data
+    assert b"not financial advice" in client.get("/").data.lower()
     assert client.get("/model").status_code == 200
     assert client.get("/health").get_json()["ok"] is True
 
@@ -31,7 +31,8 @@ def test_home_and_model_card(client):
 def test_smoke_prediction_page(client):
     r = upload(client, synthetic_prices(120).to_csv(index=False).encode())
     assert r.status_code == 200
-    assert b"P(UP)" in r.data and b"WHAT THIS IS FOR" in r.data and b"INFERENCE TRACE" in r.data
+    page = r.data.lower()
+    assert b"p(up)" in page and b"what this is for" in page and b"inference trace" in page
 
 
 def test_api_prediction(client):

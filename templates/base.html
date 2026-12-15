@@ -4,38 +4,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}DIRECTION·AI — next-day stock direction{% endblock %}</title>
+  <title>{% block title %}Direction AI — next-day stock direction{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <div class="sky" aria-hidden="true"><span class="aurora a1"></span><span class="aurora a2"></span><span class="aurora a3"></span></div>
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="{{ url_for('index') }}"><span class="logo">◢◣</span> DIRECTION<span class="dot">·</span>AI</a>
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Direction AI, home">
+        <svg class="mark" viewBox="0 0 34 22" aria-hidden="true">
+          <defs><linearGradient id="markg" x1="0" x2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#36C5F0"/></linearGradient></defs>
+          <line x1="0" y1="12" x2="34" y2="12" class="m-flip"/>
+          <polyline points="1,17 8,13 13,15 19,6 25,10 33,3" class="m-line" pathLength="1"/>
+        </svg>
+        <span>Direction <b>AI</b></span>
+      </a>
       <nav>
         <a href="{{ url_for('index') }}">Predict</a>
         <a href="{{ url_for('model_card') }}">Model card</a>
-        <span class="status"><span class="pulse"></span>{{ cfg.model_class }} · CPU · offline</span>
+        <span class="status"><span class="pulse"></span>{{ cfg.model_class }} on CPU, offline</span>
       </nav>
     </div>
-    <div class="banner">EDUCATIONAL PROTOTYPE — NOT FINANCIAL ADVICE</div>
+    <div class="banner">Educational prototype — not financial advice</div>
   </header>
   <main class="wrap">
     {% block content %}{% endblock %}
   </main>
-  <footer class="wrap foot mono">
-    {{ cfg.model_class }} · {{ '{:,}'.format(n_params) }} params · {{ cfg.lookback }}-day window × {{ cfg.n_features }} features ·
-    data: {{ cfg.data_source }} · train ≤ {{ cfg.train_end }} · validation ≤ {{ cfg.val_end }} · runs locally, no internet
+  <footer class="wrap foot">
+    {{ cfg.model_class }} with {{ '{:,}'.format(n_params) }} parameters, reading a {{ cfg.lookback }}-day window of {{ cfg.n_features }} features.
+    Data: {{ cfg.data_source }}; training labels to {{ cfg.train_end }}, validation to {{ cfg.val_end }}. Runs locally, with no internet.
   </footer>
-  <div id="loading" class="loading" hidden>
-    <div class="scan"></div>
-    <div class="mono">RUNNING INFERENCE<span class="blink">_</span></div>
-    <div class="steps mono">parse csv → clean → 13 features → scale → {{ cfg.model_class }} → P(UP)</div>
+  <div id="loading" class="loading" hidden role="status" aria-live="polite">
+    <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>Running the model</p>
+    <ol class="steps"><li>Read the CSV</li><li>Clean</li><li>13 features</li><li>Scale</li><li>{{ cfg.model_class }}</li><li>P(UP)</li></ol>
   </div>
   <script>
-    // Show a loading overlay while the server computes (no external libraries).
-    document.querySelectorAll("form[data-predict]").forEach(f =>
-      f.addEventListener("submit", () => { document.getElementById("loading").hidden = false; }));
-    window.addEventListener("pageshow", () => { document.getElementById("loading").hidden = true; });
+    // Small touches, no libraries: a loading screen while the server works, numbers that count up to their
+    // final value, and a soft light that follows the pointer across panels. All of it is skipped when the
+    // visitor asks for reduced motion; the page is complete without it.
+    (function () {
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var overlay = document.getElementById("loading");
+      document.querySelectorAll("form[data-predict]").forEach(function (f) {
+        f.addEventListener("submit", function () {
+          overlay.hidden = false;
+          var steps = overlay.querySelectorAll(".steps li"), k = 0;
+          if (!calm) setInterval(function () { steps.forEach(function (s, j) { s.classList.toggle("on", j === k % steps.length); }); k++; }, 260);
+        });
+      });
+      window.addEventListener("pageshow", function () { overlay.hidden = true; });
+      if (calm) return;
+      document.querySelectorAll("[data-count]").forEach(function (el) {
+        var to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || "1", 10), delay = parseFloat(el.dataset.delay || "500"), t0 = null;
+        el.textContent = (0).toFixed(dec);
+        setTimeout(function () {
+          requestAnimationFrame(function step(t) {
+            if (t0 === null) t0 = t;
+            var x = Math.min((t - t0) / 1500, 1), e = 1 - Math.pow(1 - x, 3);
+            el.textContent = (to * e).toFixed(dec);
+            if (x < 1) requestAnimationFrame(step);
+          });
+        }, delay);
+      });
+      document.addEventListener("pointermove", function (ev) {
+        document.querySelectorAll(".panel").forEach(function (p) {
+          var r = p.getBoundingClientRect();
+          p.style.setProperty("--mx", (ev.clientX - r.left) + "px");
+          p.style.setProperty("--my", (ev.clientY - r.top) + "px");
+        });
+      });
+    })();
   </script>
 </body>
 </html>

@@ -1,15 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Model card — DIRECTION·AI{% endblock %}
+{% block title %}Model card — Direction AI{% endblock %}
 {% block content %}
-<section class="hero">
-  <p class="eyebrow mono">// MODEL CARD</p>
+<section class="hero solo">
+  <div>
+  <span class="k">Model card</span>
   <h1>{{ cfg.model_class }}</h1>
   <p class="lead">Everything on this page is read from the exported files in <code>model/</code>, not typed into the app.</p>
+  </div>
 </section>
 
 <div class="grid2">
   <section class="panel">
-    <div class="panel-h mono"><span>A</span> ARCHITECTURE</div>
+    <h2 class="panel-h">Architecture</h2>
     <table>
       <tr><td>Class</td><td class="mono">{{ cfg.model_class }}</td></tr>
       {% for k, v in cfg.model_hparams.items() %}<tr><td>{{ k }}</td><td class="mono">{{ v }}</td></tr>{% endfor %}
@@ -20,7 +22,7 @@
     </table>
   </section>
   <section class="panel">
-    <div class="panel-h mono"><span>B</span> DATA</div>
+    <h2 class="panel-h">Data</h2>
     <table>
       <tr><td>Source</td><td>{{ cfg.data_source }}</td></tr>
       <tr><td>Stocks</td><td class="mono">{{ cfg.tickers_trained_on|length }}</td></tr>
@@ -35,7 +37,7 @@
 
 {% if validation %}
 <section class="panel">
-  <div class="panel-h mono"><span>C</span> VALIDATION · {{ '{:,}'.format(validation.n_val) }} PREDICTIONS</div>
+  <h2 class="panel-h">Validation <small>{{ '{:,}'.format(validation.n_val) }} predictions</small></h2>
   <table>
     <tr><th>Metric</th><th class="num">Value</th></tr>
     <tr class="me"><td>Model accuracy</td><td class="num mono">{{ '%.1f' % (validation.val_accuracy * 100) }}%</td></tr>
@@ -43,7 +45,7 @@
     <tr><td>Reversal rule accuracy</td><td class="num mono">{{ '%.1f' % (validation.reversal_accuracy * 100) }}%</td></tr>
     <tr><td>Always-UP accuracy</td><td class="num mono">{{ '%.1f' % (validation.always_up_accuracy * 100) }}%</td></tr>
   </table>
-  <h3 class="mono sub">CALIBRATION — HOW OFTEN IT WAS RIGHT AT EACH CONFIDENCE LEVEL</h3>
+  <h3 class="sub">Calibration: how often it was right at each confidence level</h3>
   <table>
     <tr><th>Distance of P(UP) from 50%</th><th class="num">Cases</th><th class="num">Accuracy</th></tr>
     {% for b in validation.bins %}<tr><td class="mono">{{ '%.0f' % (b.margin_low * 100) }}–{{ '%.0f' % (b.margin_high * 100) }} points</td>
@@ -54,7 +56,7 @@
 {% endif %}
 
 <section class="panel scope">
-  <div class="scope-k mono">LIMITATIONS</div>
+  <h2 class="panel-h">Limitations</h2>
   <ul>
     <li>Daily direction is close to random; on validation the model did not beat a one-line reversal rule.</li>
     <li>Survivorship bias: trained only on companies still in the S&amp;P 500 in 2018.</li>
